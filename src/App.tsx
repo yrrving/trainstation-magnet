@@ -124,9 +124,21 @@ function timeToSeconds(time: string): number {
 }
 
 // Declare YouTube IFrame API types
+interface YTPlayer {
+  seekTo: (seconds: number, allowSeekAhead: boolean) => void;
+  destroy: () => void;
+}
+
+interface YTNamespace {
+  Player: new (
+    elementId: string,
+    options: { videoId: string; playerVars?: Record<string, number> }
+  ) => YTPlayer;
+}
+
 declare global {
   interface Window {
-    YT: any;
+    YT: YTNamespace | undefined;
     onYouTubeIframeAPIReady: () => void;
   }
 }
@@ -137,7 +149,7 @@ function App() {
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [showOverlay, setShowOverlay] = useState(false);
-  const tutorialPlayerRef = useRef<any>(null);
+  const tutorialPlayerRef = useRef<YTPlayer | null>(null);
 
   // Load YouTube IFrame API
   useEffect(() => {
